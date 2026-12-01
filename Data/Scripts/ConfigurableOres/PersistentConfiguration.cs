@@ -69,6 +69,10 @@ namespace ConfigurableOres
         // When false they see it read-only.
         public bool HideMenuFromNonAdmins;
 
+        // The read-only "Ores per planet" page has its own switch and ignores HideMenuFromNonAdmins:
+        // when true, players below Admin don't see that page.
+        public bool HideOreListFromNonAdmins;
+
         // OreAutoDepth
         /*public int WorldDepthMin;
         public int WorldDepthMax;
