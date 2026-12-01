@@ -457,8 +457,11 @@ namespace ConfigurableOres
             AddHelp("mod_logging",
                 $"{Item("mod_logging")}: This setting enables or disables writing debug messages to the Space Engineers log file. This mod produces a lot of logging messages, so leave logging disabled unless you are troubleshooting.");
             AddMenu("mod_hide_menu", "HideMenu", "<On/Off>: Hide the settings menu from non-admins");
+            AddMenu("mod_hide_ore_list", "HideOreList", "<On/Off>: Hide the Ores per planet page from non-admins");
+            AddHelp("mod_hide_ore_list",
+                $"{Item("mod_hide_ore_list")}: When enabled, players who aren't admins don't see the read-only Ores per planet page. This page has its own switch: hiding the settings menu doesn't hide it.");
             AddHelp("mod_hide_menu",
-                $"{Item("mod_hide_menu")}: When enabled, players who aren't admins don't see the Configurable Ores page in the Rich HUD settings menu. When disabled (the default), they can open it but can't change anything.");
+                $"{Item("mod_hide_menu")}: When enabled, players who aren't admins don't see the Configurable Ores settings in the Rich HUD settings menu (the Ores per planet page has its own switch). When disabled (the default), they can open it but can't change anything.");
             AddMenu("mod_command_prefix", "CommandPrefix", "Set the command prefix (default \"/ore\")");
             AddHelp("mod_command_prefix",
                 $"{Item("mod_command_prefix")}: This setting can be any combination of letters and numbers which are accepted by Space Engineers chat system. It is recommended to leave this the default.");

@@ -183,6 +183,8 @@ namespace ConfigurableOres
             InFlight.Clear();
             _inFlightCommands = 0;
             NumberBoxes.Clear();
+            SettingsPages.Clear();
+            _overviewPage = null;
             AdminOnly.Clear();
         }
 
@@ -221,14 +223,17 @@ namespace ConfigurableOres
             var root = RichHudTerminal.Root;
             root.Name = MOD_NAME;
 
-            root.Add(BuildStatusPage());
-            root.Add(BuildOverviewPage());
-            root.Add(BuildWorldPage(isDepth: true));
-            root.Add(BuildWorldPage(isDepth: false));
-            root.Add(BuildPlanetsPage());
-            root.Add(BuildPlanetOresPage());
-            root.Add(BuildModPage());
-            root.Add(BuildHelpPage());
+            SettingsPages.Clear();
+            _overviewPage = BuildOverviewPage();
+
+            root.Add(Settings(BuildStatusPage()));
+            root.Add(_overviewPage);
+            root.Add(Settings(BuildWorldPage(isDepth: true)));
+            root.Add(Settings(BuildWorldPage(isDepth: false)));
+            root.Add(Settings(BuildPlanetsPage()));
+            root.Add(Settings(BuildPlanetOresPage()));
+            root.Add(Settings(BuildModPage()));
+            root.Add(Settings(BuildHelpPage()));
 
             // Shown once the first snapshot says whether this player may see it.
             root.Enabled = false;
@@ -353,6 +358,16 @@ namespace ConfigurableOres
                 SizeCategory("Ore size", () => SelectedOre?.Size, scope));
         }
 
+        // Every page except Ores per planet, which has its own hide switch.
+        private static readonly List<TerminalPageBase> SettingsPages = new List<TerminalPageBase>();
+        private static ControlPage _overviewPage;
+
+        private static T Settings<T>(T page) where T : TerminalPageBase
+        {
+            SettingsPages.Add(page);
+            return page;
+        }
+
         private static ControlPage BuildModPage()
         {
             var logging = OnOff("Logging", Help("mod_logging"), () => Config?.Logging,
@@ -360,6 +375,9 @@ namespace ConfigurableOres
 
             var hideMenu = OnOff("Hide from non-admins", Help("mod_hide_menu"),
                 () => Config?.HideMenuFromNonAdmins, () => "World Mod HideMenu");
+
+            var hideOreList = OnOff("Hide ore list", Help("mod_hide_ore_list"),
+                () => Config?.HideOreListFromNonAdmins, () => "World Mod HideOreList");
 
             _disableChatButton = AdminButton("Disable chat cmds",
                 "Turns /ore chat commands off or back on for everyone. This menu keeps working. Turning off needs two presses.",
@@ -385,7 +403,7 @@ namespace ConfigurableOres
                 });
 
             _modCategory = Category("Mod settings", "",
-                Tile(logging, hideMenu),
+                Tile(logging, hideMenu, hideOreList),
                 Tile(_disableChatButton));
 
             return Page("Mod", _modCategory);
@@ -700,7 +718,14 @@ namespace ConfigurableOres
             if (config == null) return;
 
             // Hidden from non-admins only when an admin has chosen that.
-            RichHudTerminal.Root.Enabled = OreNetwork.CanEdit || !config.HideMenuFromNonAdmins;
+            var showSettings = OreNetwork.CanEdit || !config.HideMenuFromNonAdmins;
+            var showOreList = OreNetwork.CanEdit || !config.HideOreListFromNonAdmins;
+
+            foreach (var page in SettingsPages)
+                if (page.Enabled != showSettings) page.Enabled = showSettings;
+            if (_overviewPage != null && _overviewPage.Enabled != showOreList) _overviewPage.Enabled = showOreList;
+
+            RichHudTerminal.Root.Enabled = showSettings || showOreList;
 
             foreach (var control in AdminOnly)
                 control.Enabled = OreNetwork.CanEdit;

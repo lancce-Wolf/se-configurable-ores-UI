@@ -794,6 +794,7 @@ namespace ConfigurableOres
                 //menuText.AppendLine(Format(CHAT_MENU_HINT_COMMAND_PREFIX, breadcrumbs));
                 menuText.AppendLine(MenuLine(breadcrumbs, "mod_logging"));
                 menuText.AppendLine(MenuLine(breadcrumbs, "mod_hide_menu"));
+                menuText.AppendLine(MenuLine(breadcrumbs, "mod_hide_ore_list"));
                 menuText.AppendLine(MenuLine(breadcrumbs, "mod_disable_chat_commands"));
                 menuText.AppendLine(MenuLine(breadcrumbs, "reset"));
 
@@ -811,7 +812,8 @@ namespace ConfigurableOres
                 {
                     //{CHAT_MENU_ITEM_COMMAND_PREFIX, Config.CommandPrefix},
                     { Item("mod_logging"), Config.Logging.ToString() },
-                    { Item("mod_hide_menu"), Config.HideMenuFromNonAdmins.ToString() }
+                    { Item("mod_hide_menu"), Config.HideMenuFromNonAdmins.ToString() },
+                    { Item("mod_hide_ore_list"), Config.HideOreListFromNonAdmins.ToString() }
                 };
                 WriteToChat(DisplaySettings(breadcrumbs, settings));
                 return true;
@@ -852,6 +854,20 @@ namespace ConfigurableOres
                 if (!parsed.Item1) return false;
 
                 Config.HideMenuFromNonAdmins = parsed.Item2;
+                WriteConfirmationToChat(item, parsed.Item2);
+
+                Save(Config);
+                return true;
+            }
+
+            // Hide the Ores per planet page from non-admins
+            if (IsMyMatch(Item("mod_hide_ore_list"), message))
+            {
+                var item = Item("mod_hide_ore_list");
+                var parsed = ChatParseBool(item, message);
+                if (!parsed.Item1) return false;
+
+                Config.HideOreListFromNonAdmins = parsed.Item2;
                 WriteConfirmationToChat(item, parsed.Item2);
 
                 Save(Config);
